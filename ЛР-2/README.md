@@ -77,19 +77,7 @@ def integrate(f: Callable[[float], float], a: float, b: float,
 
 14 тестов, все проходят:
 
-```text
-tests/test_integrate.py::TestIntegrateCorrectness::test_cos_0_to_pi2   PASSED
-tests/test_integrate.py::TestIntegrateCorrectness::test_sin_0_to_pi    PASSED
-tests/test_integrate.py::TestIntegrateCorrectness::test_polynomial_x2  PASSED
-tests/test_integrate.py::TestIntegrateCorrectness::test_polynomial_x3  PASSED
-tests/test_integrate.py::TestIntegrateCorrectness::test_constant        PASSED
-tests/test_integrate.py::TestIntegrateCorrectness::test_linear          PASSED
-tests/test_integrate.py::TestIntegrateNIter::test_accuracy_grows_...    PASSED
-tests/test_integrate.py::TestIntegrateNIter::test_n_iter_1              PASSED
-tests/test_integrate.py::TestIntegrateNIter::test_n_iter_1000_default   PASSED
-tests/test_integrate.py::TestIntegrateNIter::test_result_type_float[*]  PASSED (×5)
-14 passed in 0.09s
-```
+<img width="1335" height="555" alt="image" src="https://github.com/user-attachments/assets/ac422e9a-27e9-4c18-af53-3bbd2aa9f8e1" />
 
 ### Замеры времени (n=100 повторов, 7 серий)
 
