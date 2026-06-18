@@ -70,23 +70,6 @@ except Exception as e:
 
 <img width="1462" height="361" alt="image" src="https://github.com/user-attachments/assets/bebc3312-35d5-4afb-bd92-861501085964" />
 
-```
-Trigger Manually
-    ├──→ HTTP Request (OAuth GigaChat) ──→ Merge (Input 1)
-    └──→ Code in Python (парсинг Habr) ──→ Merge (Input 2)
-                                               │
-                                        Code in JavaScript
-                                        (формирование промпта)
-                                               │
-                                        HTTP Request1
-                                        (запрос к GigaChat)
-                                               │
-                                        Code in JavaScript1
-                                        (Markdown → HTML)
-                                               │
-                                        Send an Email
-```
-
 ---
 
 ## 3. Настройка узлов
