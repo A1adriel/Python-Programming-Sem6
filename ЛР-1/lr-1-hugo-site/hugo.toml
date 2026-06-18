@@ -1,0 +1,8 @@
+baseURL = "https://crazy02aldar.sourcecraft.site/lr-1-hugo-site/"
+languageCode = "ru-RU"
+title = "Мой Hugo-сайт"
+theme = "PaperMod"
+
+[params]
+  description = "Статический сайт, опубликованный через SourceCraft Sites"
+  author = "Самбуев Алдар Баирович"

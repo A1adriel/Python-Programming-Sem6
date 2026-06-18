@@ -1,0 +1,124 @@
+on:
+  push:
+    - workflows: [lint-and-build]
+      filter:
+        branches: [main]
+
+  pull_request:
+    - workflows: [lint-and-build]
+      filter:
+        source_branches: ["**"]
+        target_branches: [main]
+
+workflows:
+  lint-and-build:
+    tasks:
+      - lint-markdown
+      - build-hugo
+
+tasks:
+  - name: lint-markdown
+    cubes:
+      - name: markdownlint
+        image:
+          name: node:20-alpine
+        script:
+          - npm install -g markdownlint-cli
+          - |
+            markdownlint \
+              --config .markdownlint.json \
+              "content/**/*.md" \
+              "README.md" \
+              || (echo "❌ markdownlint нашёл ошибки" && exit 1)
+          - echo "✅ markdownlint пройден"
+
+      - name: remark-lint
+        image:
+          name: node:20-alpine
+        script:
+          - npm install -g remark-cli remark-preset-lint-recommended
+          - |
+            remark \
+              --rc-path .remarkrc.json \
+              --frail \
+              content/ \
+              || (echo "❌ remark нашёл предупреждения" && exit 1)
+          - echo "✅ remark-lint пройден"
+
+      - name: frontmatter-check
+        image:
+          name: python:3.12-alpine
+        script:
+          - pip install pyyaml --quiet --root-user-action=ignore
+          - |
+            python3 - <<'EOF'
+            import os, sys, yaml, re
+
+            REQUIRED = ["title"]
+            errors = []
+
+            for root, _, files in os.walk("content"):
+                for f in files:
+                    if not f.endswith(".md"):
+                        continue
+                    path = os.path.join(root, f)
+                    text = open(path).read()
+                    m = re.match(r"^---\n(.*?)\n---", text, re.DOTALL)
+                    if not m:
+                        errors.append(f"{path}: отсутствует front-matter")
+                        continue
+                    fm = yaml.safe_load(m.group(1)) or {}
+                    for key in REQUIRED:
+                        if key not in fm:
+                            errors.append(f"{path}: поле '{key}' отсутствует в front-matter")
+
+            if errors:
+                print("❌ Ошибки front-matter:")
+                for e in errors:
+                    print(" ", e)
+                sys.exit(1)
+            print("✅ front-matter проверен")
+            EOF
+
+  - name: build-hugo
+    cubes:
+      - name: hugo-build
+        image:
+          name: hugomods/hugo:exts
+        script:
+          - git config --global --add safe.directory /sourcecraft/workspace
+          - git config --global --add safe.directory '*'
+          - git submodule update --init --recursive
+          - hugo version
+          - hugo --minify --destination /sourcecraft/workspace/public
+          - echo "✅ Hugo сборка завершена"
+
+      - name: publish-site
+        image:
+          name: bitnami/git:latest
+        script:
+          - git config --global user.email "ci@sourcecraft"
+          - git config --global user.name "SourceCraft CI"
+          - REPO_URL=$(echo "$SOURCECRAFT_REPO_URL" | sed 's|https://git@|https://oauth2:'$SOURCECRAFT_TOKEN'@|')
+          - |
+            if git ls-remote --exit-code "$REPO_URL" refs/heads/release 2>/dev/null; then
+              git clone --branch release --depth 1 "$REPO_URL" /tmp/release-branch
+            else
+              git clone --depth 1 "$REPO_URL" /tmp/release-branch
+              cd /tmp/release-branch
+              git checkout --orphan release
+              git rm -rf . 2>/dev/null || true
+            fi
+          - cd /tmp/release-branch
+          - mkdir -p .sourcecraft
+          - cp /sourcecraft/workspace/.sourcecraft/sites.yaml .sourcecraft/sites.yaml
+          - find . -not -path "./.sourcecraft*" -not -path "./.git*" -delete 2>/dev/null || true
+          - cp -r /sourcecraft/workspace/public/. .
+          - git add -A
+          - |
+            git diff --cached --quiet \
+              && echo "Нет изменений" \
+              || git commit -m "deploy: $(echo $SOURCECRAFT_COMMIT_SHORT_SHA)"
+          - git push "$REPO_URL" release
+          - echo "✅ Сайт опубликован"
+          

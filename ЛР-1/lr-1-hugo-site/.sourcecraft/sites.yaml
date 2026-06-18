@@ -1,0 +1,4 @@
+site:
+  # Корень — папка public, собранная Hugo (лежит в ветке release)
+  root: "/"
+  ref: "release"
