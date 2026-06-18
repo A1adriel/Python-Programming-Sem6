@@ -29,6 +29,8 @@ Docker скачал образы и запустил два контейнера
 | `n8n` | `n8nio/n8n:latest` | 5678 |
 | `n8n-runners` | `3-n8n-runners` | 5680 |
 
+<img width="1324" height="244" alt="image" src="https://github.com/user-attachments/assets/e4badbc4-3c7c-43fc-886e-9a5d3337c07d" />
+
 ### 1.2 Регистрация
 
 Открыт браузер по адресу **http://localhost:5678**. Пройдена регистрация: указаны email, имя, пароль. Выполнено анкетирование. Отправка приветственного письма пропущена.
@@ -65,6 +67,8 @@ except Exception as e:
 ## 2. Построение основного WorkFlow
 
 ### Схема workflow
+
+<img width="1462" height="361" alt="image" src="https://github.com/user-attachments/assets/bebc3312-35d5-4afb-bd92-861501085964" />
 
 ```
 Trigger Manually
@@ -325,6 +329,8 @@ return [{ json: { digest_html: html, digest_text: content } }];
 | HTML | `{{ $json.digest_html }}` |
 
 **Результат:** `response: 250 2.0.0 OK` — письмо успешно доставлено.
+
+<img width="1454" height="857" alt="image" src="https://github.com/user-attachments/assets/3fb06c78-2051-4a96-a672-9bb68de4cd46" />
 
 ---
 
